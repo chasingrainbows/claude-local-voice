@@ -1,0 +1,13 @@
+{
+  "name": "local-voice-marketplace",
+  "owner": {
+    "name": "chasingrainbows"
+  },
+  "plugins": [
+    {
+      "name": "local-voice",
+      "source": "./"
+    }
+  ],
+  "description": "Local multilingual dictation for the Claude Code terminal on Apple Silicon."
+}

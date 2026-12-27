@@ -1,0 +1,8 @@
+/target/
+/.claude-plugin/types/
+*.log
+.DS_Store
+*.bin
+*.wav
+*.aiff
+.env

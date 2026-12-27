@@ -1,0 +1,61 @@
+name: Check and release
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: read
+env:
+  GGML_NATIVE: 'OFF'
+  MACOSX_DEPLOYMENT_TARGET: '14.0'
+  ASSET: local-voice-aarch64-apple-darwin
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          rustup default stable
+          rustup component add clippy rustfmt
+          cargo fmt --check
+          cargo clippy --locked --release --all-targets -- -D warnings
+          cargo test --locked --release
+          cargo build --locked --release
+          bash native/check-binary.sh target/release/local-voice
+          bash -n native/setup.sh
+          sh -n native/run.sh
+      - name: Package the tagged binary
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(plutil -extract version raw -o - .claude-plugin/plugin.json)
+          test "v$version" = "$GITHUB_REF_NAME"
+          grep -Fx "version = \"$version\"" Cargo.toml
+          grep -Fx "version=$version" native/setup.sh
+          grep -F "local-voice-$version\"" native/run.sh
+          cp target/release/local-voice "$ASSET"
+          shasum -a 256 "$ASSET" > "$ASSET.sha256"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: macos-arm64
+          path: local-voice-aarch64-apple-darwin*
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: macos-arm64
+      - name: Publish binary and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check "$ASSET.sha256"
+          gh release create "$GITHUB_REF_NAME" "$ASSET" "$ASSET.sha256" --verify-tag --generate-notes --repo "$GITHUB_REPOSITORY"

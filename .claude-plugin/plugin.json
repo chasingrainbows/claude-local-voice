@@ -1,0 +1,21 @@
+{
+  "name": "local-voice",
+  "version": "0.1.0",
+  "description": "Hold Space to dictate into the Claude Code prompt on macOS with local Whisper.",
+  "author": {
+    "name": "chasingrainbows"
+  },
+  "license": "MIT",
+  "engines": {
+    "claude-code": ">=2.1.354"
+  },
+  "network": {
+    "hosts": [
+      "github.com",
+      "release-assets.githubusercontent.com",
+      "huggingface.co",
+      "cas-bridge.xethub.hf.co",
+      "cdn-lfs.hf.co"
+    ]
+  }
+}
