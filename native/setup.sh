@@ -7,7 +7,7 @@ if [[ $(uname -s) != Darwin || $(uname -m) != arm64 ]]; then
   echo 'Local Voice requires native arm64 macOS.' >&2
   exit 1
 fi
-version=0.1.0
+version=0.1.1
 asset=local-voice-aarch64-apple-darwin
 release="https://github.com/chasingrainbows/claude-local-voice/releases/download/v$version"
 base="$HOME/Library/Application Support/claude-local-voice"

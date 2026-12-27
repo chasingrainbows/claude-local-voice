@@ -1,6 +1,6 @@
 {
   "name": "local-voice",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Hold Space to dictate into the Claude Code prompt on macOS with local Whisper.",
   "author": {
     "name": "chasingrainbows"

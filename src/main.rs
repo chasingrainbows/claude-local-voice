@@ -147,13 +147,14 @@ fn pcm_test(path: PathBuf, language: String) -> Result<()> {
     let mut bytes = Vec::new();
     let limit = MAX_SECONDS * RATE * 2;
     io::stdin().take(limit as u64 + 1).read_to_end(&mut bytes)?;
+    let (frames, remainder) = bytes.as_chunks::<2>();
     ensure!(
-        !bytes.is_empty() && bytes.len() <= limit && bytes.len().is_multiple_of(2),
+        !frames.is_empty() && bytes.len() <= limit && remainder.is_empty(),
         "Invalid PCM input."
     );
-    let samples: Vec<_> = bytes
-        .chunks_exact(2)
-        .map(|p| f32::from(i16::from_le_bytes([p[0], p[1]])) / 32768.)
+    let samples: Vec<_> = frames
+        .iter()
+        .map(|&frame| f32::from(i16::from_le_bytes(frame)) / 32768.0)
         .collect();
     let text = Decoder::load(&path)
         .context("Cannot load the model.")?
