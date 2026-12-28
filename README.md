@@ -1,54 +1,37 @@
-# Local Voice for Claude Code
+<h1 align="center"><img src=".claude-plugin/icon.png" alt="" width="42" height="42" align="absmiddle"> Local Voice for Claude Code</h1>
 
-Hold <kbd>Space</kbd> to dictate in Claude Code, even when you use a different model through [CC Switch](https://github.com/farion1231/cc-switch). Your Mac handles speech. Your API provider handles the prompt.
+<p align="center">Hold <kbd>Space</kbd> to talk. Release to edit. Keep your API provider.</p>
 
-[Quick start](#quick-start) · [Build from source](#build-from-source) · [Commands](#commands) · [Privacy](#privacy)
+<p align="center">
+  <a href="https://github.com/chasingrainbows/claude-local-voice/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/chasingrainbows/claude-local-voice?style=flat-square&amp;color=bff779"></a>
+  <a href="https://github.com/chasingrainbows/claude-local-voice/actions/workflows/release.yml"><img alt="Build status" src="https://github.com/chasingrainbows/claude-local-voice/actions/workflows/release.yml/badge.svg?branch=main"></a>
+  <a href="#quick-start"><img alt="macOS 14+ on Apple Silicon" src="https://img.shields.io/badge/macOS_14%2B-Apple_Silicon-303a49?style=flat-square"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-bff779?style=flat-square"></a>
+</p>
 
-## Why I built this
+<p align="center">
+  <a href="#quick-start">Install the plugin</a> ·
+  <a href="https://github.com/chasingrainbows/claude-local-voice/releases/latest/download/local-voice-aarch64-apple-darwin">Download the macOS ARM64 binary</a> ·
+  <a href="https://github.com/chasingrainbows/claude-local-voice/releases/latest/download/local-voice-aarch64-apple-darwin.sha256">SHA-256</a>
+</p>
 
-I use Claude Code as my terminal interface and CC Switch to choose which model answers my requests. Sometimes that model isn't Claude. I wanted to keep one feature I missed with my API setup: holding Space to talk through a problem instead of typing it all out.
+Using Claude Code with an API key or [CC Switch](https://github.com/farion1231/cc-switch) and missing `/voice`? Local Voice runs Whisper on your Mac and puts your words directly into the prompt. No speech API, clipboard, or audio files. You decide when to send.
 
-Claude Code's [built-in `/voice`](https://code.claude.com/docs/en/voice-dictation) requires an active Claude.ai sign-in. It isn't available with a direct API key. Local Voice brings the same hold-to-talk gesture to the prompt without changing your provider, API key, or model. You don't need CC Switch to use it.
+![Animated example: type Review retryPayment(), hold Space to ask if retries can charge a card twice, then release to edit the draft.](assets/hold-space.gif)
 
-## Type the exact parts. Say the rest.
-
-Say you're reviewing a pull request. Type the function name, hold <kbd>Space</kbd>, and explain what you want to check:
-
-```text
-You type     ❯ Review refreshSession().
-You say        Check what happens when two requests try to refresh the same token.
-               Write a failing test before changing the implementation.
-```
-
-Release <kbd>Space</kbd>. The words land at your cursor, ready to edit:
-
-```text
-❯ Review refreshSession(). Check what happens when two requests try to refresh
-  the same token. Write a failing test before changing the implementation.
-```
-
-Hold Space again to add a thought. Press <kbd>Esc</kbd> to cancel a recording. Only <kbd>Enter</kbd> sends the prompt.
-
-- No separate speech API, subscription, or per-minute charge. Your normal model usage still applies.
-- No clipboard, global keyboard shortcuts, or simulated keystrokes. The plugin writes directly to the Claude Code draft.
-- No audio files or separate dictation history. Whisper runs on your Mac with Metal acceleration.
-- One multilingual model. Set your main language and give Whisper a list of technical terms to help it spell them.
+Type the function name. Say the rest. Hold <kbd>Space</kbd> again to add a thought, press <kbd>Esc</kbd> to cancel, or press <kbd>Enter</kbd> to send.
 
 ## Quick start
 
-You need an Apple Silicon Mac, macOS 14 or later, and Claude Code CLI 2.1.354 or later. Leave built-in voice dictation off. The plugin is experimental and runs only in the interactive terminal.
+Apple Silicon · macOS 14 or later · Claude Code CLI 2.1.354 or later. This experimental plugin runs in the interactive terminal. Leave built-in voice dictation off.
 
-These steps use the [published release](https://github.com/chasingrainbows/claude-local-voice/releases). If the matching release isn't available yet, [build from source](#build-from-source).
-
-### 1. Install the plugin
-
-In Claude Code:
+### 1. Install in Claude Code
 
 ```text
 /plugin install local-voice --marketplace chasingrainbows/claude-local-voice
 ```
 
-Confirm the marketplace, then choose user scope to use Local Voice across projects. Restart the CLI if the command doesn't appear.
+Confirm the marketplace. Choose user scope for all projects. Restart the CLI if `/local-voice` doesn't appear.
 
 <details>
 <summary>Install from a shell instead</summary>
@@ -59,23 +42,61 @@ claude plugin install local-voice --marketplace chasingrainbows/claude-local-voi
 
 </details>
 
-### 2. Download the helper and model
+### 2. Download the speech engine
 
 ```text
 /local-voice setup
 ```
 
-Run this once after installing or updating. Setup downloads the macOS arm64 helper from GitHub Releases and [Whisper large-v3-turbo](https://huggingface.co/ggerganov/whisper.cpp) from Hugging Face (1.62 GB). It reuses an existing model if its checksum matches. You don't need Rust, Python, or Homebrew for a published release.
+Setup downloads the matching macOS binary (about 3.3 MB) and [Whisper large-v3-turbo](https://huggingface.co/ggerganov/whisper.cpp) (1.62 GB). Run it once after installing or updating. It reuses a verified model. No manual download, Rust, Python, or Homebrew required.
 
-### 3. Start talking
+<details>
+<summary>Already downloaded the binary? Verify it or install it from a checkout</summary>
+
+The binary is the speech engine, not a standalone dictation app. You still need the plugin and model. The links at the top point to the latest release. For an older plugin, choose the [matching release](https://github.com/chasingrainbows/claude-local-voice/releases) instead.
+
+Save the binary and its `.sha256` file in the same folder. From that folder, verify the download:
+
+```sh
+shasum -a 256 -c local-voice-aarch64-apple-darwin.sha256
+```
+
+If the check reports `OK`, you can use the downloaded binary instead of running `/local-voice setup`. From a checkout of the same release, assuming the files are in your Downloads folder:
+
+```sh
+binary="$HOME/Downloads/local-voice-aarch64-apple-darwin"
+chmod u+x "$binary"
+bash native/setup.sh --local "$binary"
+```
+
+The script installs the helper and checks or downloads the model. For a local build, see [Build from source](#build-from-source).
+
+</details>
+
+### 3. Hold Space and speak
 
 ```text
 /local-voice on
 ```
 
-Hold <kbd>Space</kbd> in the prompt. When you see `Listening`, speak. Allow microphone access if macOS asks, then try another hold. A preview appears above the prompt. Release to insert the final text. A quick tap still types a space.
+Wait for `Listening`, then speak. If macOS asks for microphone access, allow it and try another hold. A preview appears above the prompt. Release to insert the final text at your cursor. A quick tap still types a space.
 
-Want to check your keyboard first? Run `/local-voice demo`. Holding Space inserts `Local voice test.` without opening the microphone. Clear the test text and run `/local-voice on` to start real dictation.
+To test the gesture without a microphone, run `/local-voice demo`. Hold Space to insert `Local voice test.` Clear the text, then run `/local-voice on` to return to dictation.
+
+## Why I built this
+
+I use Claude Code as my terminal interface and CC Switch to choose which model answers my requests. Sometimes that model isn't Claude. I missed being able to hold Space and talk through a problem without changing my API setup.
+
+Claude Code's [built-in `/voice`](https://code.claude.com/docs/en/voice-dictation) requires an active Claude.ai sign-in. It isn't available with a direct API key. Local Voice handles dictation before you submit the prompt, so it works independently of your model choice. CC Switch is optional.
+
+| | Built-in `/voice` | Local Voice |
+| --- | --- | --- |
+| Hold Space to dictate into the draft | Yes | Yes |
+| Works with direct API key authentication | No | Yes |
+| Speech recognition | Hosted service | On your Mac, using Metal |
+| Platforms | macOS, Linux, Windows | macOS on Apple Silicon |
+
+Local Voice has no per-minute charge. Your usual model usage still applies when you send a prompt. See [Privacy](#privacy) for what stays on your Mac.
 
 ## Languages and technical terms
 
