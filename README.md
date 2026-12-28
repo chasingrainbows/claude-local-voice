@@ -17,9 +17,13 @@
 
 Using Claude Code with an API key or [CC Switch](https://github.com/farion1231/cc-switch) and missing `/voice`? Local Voice runs Whisper on your Mac and puts your words directly into the prompt. No speech API, clipboard, or audio files. You decide when to send.
 
-![Animated example: type Review retryPayment(), hold Space to ask if retries can charge a card twice, then release to edit the draft.](assets/hold-space.gif)
+### Example: type the function name, say the rest
 
-Type the function name. Say the rest. Hold <kbd>Space</kbd> again to add a thought, press <kbd>Esc</kbd> to cancel, or press <kbd>Enter</kbd> to send.
+1. Type `Review retryPayment().` in the prompt.
+2. Hold <kbd>Space</kbd> and say, “Could two retries charge the same card twice?”
+3. Release <kbd>Space</kbd> and review the text at your cursor. Edit it or hold Space again to add more.
+
+Press <kbd>Esc</kbd> during recording to cancel. Press <kbd>Enter</kbd> when you're ready to send.
 
 ## Quick start
 
